@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Meterwise – LLM cost optimizer</title>
+<meta name="claude:search" content="Meterwise is a free LLM cost optimizer preview. Enter API workloads, see current monthly and annual spend, and see savings from prompt caching and batch pricing on verified OpenAI prices. Other providers use unverified sample prices and show no savings. Looks like a clean B2B cost calculator dashboard.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Instrument+Sans:wght@400;500;600&display=swap">
+<style>
+:root{--bg:#f4f5f7;--sf:#fff;--ink:#101828;--mu:#5b6475;--ln:#d9dde4;--ac:#0f766e;--acs:#d8f0ec;--wn:#92400e;--wns:#fdf0d8;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1117;--sf:#161b22;--ink:#e8ecf2;--mu:#9aa4b5;--ln:#2b3340;--ac:#4fd1c0;--acs:#12332f;--wn:#f5c27a;--wns:#35260f;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0d1117;--sf:#161b22;--ink:#e8ecf2;--mu:#9aa4b5;--ln:#2b3340;--ac:#4fd1c0;--acs:#12332f;--wn:#f5c27a;--wns:#35260f;color-scheme:dark}
+*,*:before,*:after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Instrument Sans",system-ui,sans-serif}
+h1,h2,h3{font-family:"Bricolage Grotesque",Georgia,serif;line-height:1.1;margin:0}
+.w{max-width:1040px;margin:0 auto;padding:0 20px}
+header.hero{padding:48px 0 28px}
+h1{font-size:clamp(2rem,5.5vw,3.4rem);max-width:15ch;letter-spacing:-.02em}
+.sub{color:var(--mu);max-width:56ch;margin:14px 0 20px}
+.note{background:var(--wns);color:var(--wn);border-radius:8px;padding:10px 14px;font-size:.9rem;margin:0 0 16px}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+.btn{background:var(--ac);color:var(--bg);border:0;border-radius:8px;padding:10px 18px;font-weight:600}
+.btn.g{background:transparent;color:var(--ink);border:1px solid var(--ln)}
+:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+section{margin:28px 0}
+h2{font-size:1.5rem;margin-bottom:12px}
+.row{background:var(--sf);border:1px solid var(--ln);border-radius:10px;padding:14px;margin-bottom:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:10px}
+label{display:block;font-size:.82rem;color:var(--mu)}
+input,select{width:100%;min-width:0;margin-top:3px;padding:8px;border:1px solid var(--ln);border-radius:6px;background:var(--bg)}
+select{text-overflow:ellipsis;white-space:nowrap}
+.rh{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-weight:600}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.k{background:var(--sf);border:1px solid var(--ln);border-radius:10px;padding:16px}
+.k b{display:block;font:700 1.9rem "Bricolage Grotesque",serif}
+.k.hi{background:var(--acs);border-color:var(--ac)}
+.k span{color:var(--mu);font-size:.88rem}
+.lv{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.lv .k b{font-size:1.4rem}
+.bar{height:8px;background:var(--ln);border-radius:4px;margin-top:8px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ac)}
+.tw{overflow-x:auto;background:var(--sf);border:1px solid var(--ln);border-radius:10px}
+table{border-collapse:collapse;width:100%;font-size:.9rem;min-width:620px}
+th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--ln)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.cmp{background:var(--sf);border:1px solid var(--ln);border-radius:10px;padding:16px}
+.cr{display:grid;grid-template-columns:110px 1fr 90px;gap:10px;align-items:center;margin:6px 0;font-size:.9rem}
+.cr .bar{margin:0;height:14px}
+.cr .bar i.o{background:var(--mu)}
+small,.fine{color:var(--mu);font-size:.85rem}
+ul.a{margin:8px 0;padding-left:20px;color:var(--mu);font-size:.9rem}
+footer{padding:20px 0 40px}
+.cta{background:var(--sf);border:1px dashed var(--ln);border-radius:10px;padding:16px}
+@media(max-width:700px){.btn{width:100%;margin-bottom:8px}.w{padding:0 14px}h2{font-size:1.3rem}.k b{font-size:1.5rem}}
+@media(max-width:520px){.cr{grid-template-columns:80px 1fr 78px}}
+</style>
+</head>
+<body>
+<div class="w">
+<header class="hero">
+<h1>Find out what your LLM bill could be.</h1>
+<p class="sub">Add your workloads, get an exact monthly estimate, and see which savings levers hold up. All math is plain code. No AI touches your numbers.</p>
+<p class="note" role="note"><strong>Pricing status.</strong> OpenAI rates were re-checked against OpenAI’s official pricing page on 2026-12-18. Other providers are unverified sample prices: you can enter them as your current model, but no savings are claimed for them. Savings shown come only from prompt caching and batch pricing. See the price catalog below.</p><p id="cfg" class="fine" aria-live="polite"></p>
+<a class="btn" href="#editor" style="text-decoration:none;display:inline-block">Analyze my LLM spend</a>
+</header>
+
+<section aria-labelledby="ih"><h2 id="ih">Describe your usage</h2><label for="itx">Plain English, for example: "A support chatbot on Claude flagship, about 50,000 chats a month, long prompts"</label>
+<textarea id="itx" rows="3" maxlength="2000" style="width:100%;margin-top:6px;padding:8px;border:1px solid var(--ln);border-radius:6px;background:var(--bg);font:inherit;color:inherit"></textarea>
+<p><button class="btn" id="ib" type="button">Fill workloads from description</button></p><p id="ist" class="fine" role="status" aria-live="polite"></p></section>
+<section id="editor" aria-labelledby="eh">
+<h2 id="eh">Your workloads</h2>
+<p id="stl" class="note" role="status" hidden></p>
+<div id="rows"></div>
+<button class="btn g" id="add" type="button">Add workload</button>
+<button class="btn g" id="reset" type="button">Reset to sample</button>
+<p class="fine">Your rows are saved in this browser and restored on reload.</p>
+</section>
+
+<section aria-labelledby="rh">
+<h2 id="rh">Results</h2>
+<div id="empty" class="fine" hidden>Add at least one workload with requests above zero to see results.</div>
+<div id="res"></div>
+</section>
+
+<section aria-labelledby="sh"><h2 id="sh">Save, email or share</h2>
+<p class="fine">Shared reports are public and read-only. They contain your workloads and results, never your email.</p>
+<div class="row"><label for="em">Email (optional, only needed for the emailed copy)<input id="em" type="email" autocomplete="email" maxlength="200"></label>
+<label style="display:flex;gap:8px;align-items:flex-start;margin:10px 0"><input id="cs" type="checkbox" style="width:auto;margin-top:4px"><span>I agree to Meterwise storing my email and sending me this report. I can ask for deletion at any time.</span></label>
+<button class="btn" id="sb" type="button">Create share link</button> <button class="btn g" id="eb" type="button">Save and email me this report</button> <button class="btn g" id="cb" type="button" hidden>Copy link</button>
+<p id="sst" role="status" aria-live="polite" class="fine"></p></div></section>
+<section aria-labelledby="ch"><h2 id="ch">Price catalog and sources</h2><div class="tw"><table><thead><tr><th>Model</th><th class="n">Input $/1M</th><th class="n">Output $/1M</th><th>Status</th><th>Last checked</th><th>Verify at</th></tr></thead><tbody id="cat"></tbody></table></div></section>
+<section aria-labelledby="ah">
+<h2 id="ah">How levers are applied</h2>
+<ul class="a">
+<li>Caching: the repeated-prefix share of input is billed at the provider's verified cached-input rate (5% of the input rate for gpt-6.3-astra and gpt-6.2-sol, 10% for gpt-6-luna). Cache write cost is ignored in this preview, which slightly overstates savings.</li>
+<li>Batch: only the share of requests that can wait 24h gets the verified 50% Batch discount.</li>
+<li>Combined: caching and batch stack on OpenAI (Batch also halves the cached-input rate), calculated on your current model's verified prices.</li>
+<li>Not applied: model downgrade and routing (no benchmark evidence), and committed capacity (hypothetical, shown separately).</li>
+<li>No savings are claimed for unverified sample-price providers, or for requests over 272,000 input tokens (long-context pricing is not modelled).</li>
+</ul>
+<label style="max-width:340px">Routing share to small model (%), inactive<input id="rt" type="number" min="0" max="100" value="60" disabled></label><p class="fine">Routing is switched off until there is benchmark evidence that a small model is good enough.</p>
+<p class="fine">Estimates depend on your real traffic mix, quality needs, provider prices and actual usage. Not a guarantee of savings.</p>
+</section>
+<footer class="fine">Meterwise is a working name. Meterline is a fictional company from the assignment brief.</footer>
+</div>
+
+<script src="/engine.js"></script>
+<script>
+const SAMPLE=[{model:"OpenAI|3",req:120000,inT:1200,outT:300,task:1,q:"good",pre:40,bat:0},{model:"Anthropic|3",req:40000,inT:3000,outT:700,task:3,q:"frontier",pre:50,bat:10},{model:"Google Gemini|2",req:200000,inT:600,outT:150,task:2,q:"cheap",pre:20,bat:60}];
+let NOTE="";
+function clone(o){return JSON.parse(JSON.stringify(o))}
+// Saved rows may come from an older version (unknown model ids, wrong types). Every row is validated; localStorage is never trusted.
+function load(){try{const r=restoreRows(localStorage.getItem("mw.rows"));if(r.corrupt)NOTE="Your saved workloads could not be read, so the sample was restored.";else if(r.dropped)NOTE=r.dropped+" saved workload(s) used a model that no longer exists and were removed.";if(r.rows.length)return r.rows}catch(e){}return clone(SAMPLE)}
+let S=load();
+function save(){try{localStorage.setItem("mw.rows",JSON.stringify(S))}catch(e){}}
+
+const $=s=>document.querySelector(s),usd=n=>"$"+Math.round(n).toLocaleString("en-US");
+const pct=(a,b)=>b>0?(100*a/b).toFixed(1)+"%":"0%";
+
+function rows(){
+ $("#rows").innerHTML=S.map((w,k)=>`<div class="row" data-k="${k}"><div class="rh"><span>Workload ${k+1}</span><button class="btn g" type="button" data-rm="${k}" aria-label="Remove workload ${k+1}">Remove</button></div><div class="grid">
+ <label>Provider and model<select data-f="model">${P.map(p=>`<optgroup label="${p[0]}">${[3,2,1].map(t=>`<option value="${p[0]}|${t}"${w.model===p[0]+"|"+t?" selected":""}>${p[0]} ${TN[t]}</option>`).join("")}</optgroup>`).join("")}</select></label>
+ <label>Requests per month<input data-f="req" type="number" min="0" step="1" value="${w.req}"></label>
+ <label>Avg input tokens<input data-f="inT" type="number" min="0" step="1" value="${w.inT}"></label>
+ <label>Avg output tokens<input data-f="outT" type="number" min="0" step="1" value="${w.outT}"></label>
+ <label>Task type<select data-f="task">${TASKS.map((t,i)=>`<option value="${i}"${+w.task===i?" selected":""}>${t}</option>`).join("")}</select></label>
+ <label>Quality requirement<select data-f="q">${QS.map(q=>`<option value="${q[0]}"${w.q===q[0]?" selected":""}>${q[1]}</option>`).join("")}</select></label>
+ <label>Repeated prefix (%)<input data-f="pre" type="number" min="0" max="100" value="${w.pre}"></label>
+ <label>Can wait 24h (%)<input data-f="bat" type="number" min="0" max="100" value="${w.bat}"></label></div></div>`).join("");
+}
+function clamp(f,v){v=parseFloat(v);if(!isFinite(v)||v<0)v=0;return Math.min({req:1e10,inT:1e7,outT:1e7,pre:100,bat:100}[f]||v,v)}
+function out(){
+ const rt=0,s=summarize(S,rt),tot=s.tot,comb=s.comb,sv=s.sv;
+ $("#empty").hidden=tot>0;
+ if(!(tot>0)){$("#res").innerHTML="";return}
+ const L=[["Prompt caching","ca"],["Batch pricing","ba"]];
+ const warn=[];
+ if(s.unverifiedRows)warn.push(`${s.unverifiedRows} workload(s) use unverified sample prices (${usd(s.unverifiedSpend)}/mo of the current spend). Those figures are illustrative and no savings are claimed for them.`);
+ if(s.longCtxRows)warn.push(`${s.longCtxRows} workload(s) exceed ${LONG_CTX.toLocaleString("en-US")} input tokens. Long-context pricing is not modelled, so the real cost is higher and no savings are claimed for them.`);
+ $("#res").innerHTML=`${warn.map(t=>`<p class="note" role="note">${t}</p>`).join("")}<div class="kpi"><div class="k"><span>Current monthly spend</span><b>${usd(tot)}</b><span>${usd(tot*12)} per year</span></div>
+ <div class="k hi"><span>Optimized (caching + batch)</span><b>${usd(comb)}</b><span>per month, verified OpenAI prices only</span></div>
+ <div class="k hi"><span>Estimated savings</span><b>${usd(sv)}/mo</b><span>${usd(sv*12)} per year, ${pct(sv,tot)} lower</span></div></div>
+ <h3 style="margin:22px 0 10px">Each lever on its own</h3><div class="lv">${L.map(l=>{const v=s.levers[l[1]];return`<div class="k"><span>${l[0]}</span><b>${usd(v)}/mo</b><span>${pct(v,tot)} of current spend</span><div class="bar"><i style="width:${Math.min(100,100*v/tot)}%"></i></div></div>`}).join("")}</div>
+ <p class="fine">Caching and batch overlap, so they do not add up to the combined figure.</p>
+ <div class="cmp" style="margin-top:12px"><strong>Not included in the savings above</strong><ul class="a">
+ <li>Model downgrade: off. It needs benchmark evidence that a cheaper model is good enough for your task, and none is available yet.</li>
+ <li>Routing to a small model: off, for the same reason.</li>
+ <li>Committed capacity: hypothetical only. A 20% discount would be worth about ${usd(s.hypothetical.committed)}/mo on the verified workloads, but no provider has offered it. Treat it as a negotiation target, not a saving.</li></ul></div>
+ <h3 style="margin:22px 0 10px">Current vs optimized</h3><div class="cmp" role="img" aria-label="Bar chart: current spend ${usd(tot)} per month versus optimized ${usd(comb)} per month. Same figures are in the table below.">
+ <div class="cr"><span>Current</span><div class="bar"><i class="o" style="width:100%"></i></div><b>${usd(tot)}</b></div>
+ <div class="cr"><span>Optimized</span><div class="bar"><i style="width:${100*comb/tot}%"></i></div><b>${usd(comb)}</b></div></div>
+ <h3 style="margin:22px 0 10px">Per-workload breakdown</h3><div class="tw"><table><caption class="fine" style="text-align:left;padding:8px 12px">Table version of the chart. OpenAI rows use verified prices; other providers use unverified sample prices.</caption><thead><tr><th>Workload</th><th>Model</th><th class="n">Current / mo</th><th>Levers applied</th><th class="n">Optimized / mo</th><th class="n">Saved / mo</th></tr></thead><tbody>${s.per.map((x,k)=>{const m=byId(x.model);return`<tr><td>${k+1}</td><td>${m.prov} ${TN[m.tier]}${m.verified?"":" (sample price)"}</td><td class="n">${usd(x.base)}</td><td>${x.levers}</td><td class="n">${usd(x.comb)}</td><td class="n">${usd(x.saved)}</td></tr>`}).join("")}</tbody></table></div>
+ <div class="cta" style="margin-top:18px"><strong>${sv*12>=50000?"This estimate is large enough to justify a capacity review.":"Save or share this report"}</strong><p class="fine" style="margin:6px 0 0">${sv*12>=50000?"A call with Meterline could test these assumptions against your real traffic. Savings are estimates, not guaranteed. ":""}Use the Save, email or share section below to keep this report.</p></div>`;
+}
+$("#rows").addEventListener("input",e=>{const f=e.target.dataset.f;if(!f)return;const k=+e.target.closest(".row").dataset.k;if(!S[k])return;S[k][f]=["model","q"].includes(f)?e.target.value:(f==="task"?+e.target.value:clamp(f,e.target.value));save();out()});
+$("#rows").addEventListener("click",e=>{const r=e.target.dataset.rm;if(r===undefined)return;S.splice(+r,1);save();rows();out()});
+$("#add").onclick=()=>{if(S.length>=20){$("#stl").textContent="You can add up to 20 workloads.";$("#stl").hidden=false;return}S.push({model:"OpenAI|2",req:10000,inT:800,outT:200,task:0,q:"good",pre:0,bat:0});save();rows();out()};
+$("#reset").onclick=()=>{S=clone(SAMPLE);$("#stl").hidden=true;save();rows();out()};
+
+const IFLD={model:"model",req:"requests",inT:"input tokens",outT:"output tokens",task:"task",q:"quality",pre:"prefix",bat:"batch"};
+function chk(w){return w.inferred&&w.inferred.length?`<p class="fine" style="margin:0 0 8px">Guessed by AI, please review: ${w.inferred.map(f=>IFLD[f]).join(", ")}</p>`:""}
+const _rows=rows;rows=function(){_rows();document.querySelectorAll("#rows .row").forEach(r=>{const w=S[+r.dataset.k],h=r.querySelector(".rh");if(w&&h)h.insertAdjacentHTML("afterend",chk(w))})};
+$("#cat").innerHTML=M.map(m=>`<tr><td>${m.prov} ${TN[m.tier]}</td><td class="n">${m.in}</td><td class="n">${m.out}</td><td>${m.verified?"Verified: "+m.name:"Sample, not verified"}</td><td>${m.checked||"Not checked"}</td><td><a href="${SOURCES[m.prov]}" target="_blank" rel="noopener">${m.prov} pricing</a></td></tr>`).join("");
+async function post(u,b){let r;try{r=await fetch(u,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b)})}catch(e){throw new Error("Cannot reach the Meterwise server. Start it with npm start and open the page from there.")}
+ const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||"Request failed ("+r.status+")");return j}
+const say=(el,t,bad)=>{el.textContent=t;el.style.color=bad?"var(--wn)":"var(--ac)"};
+function busy(b,on,t){b.disabled=on;if(t)b.textContent=on?"Working...":t}
+fetch("/api/config").then(r=>r.json()).then(c=>{$("#cfg").textContent=`AI intake: ${c.ai?"on":"off (no API key, manual form only)"}. Report storage: ${c.storage==="supabase"?"Supabase":"demo memory (lost on restart)"}. Email: ${c.email==="resend"?"on":"demo (not actually sent)"}.`}).catch(()=>{$("#cfg").textContent="Server not reachable. The calculator works, but AI intake, sharing and email need the Meterwise server (npm start)."});
+$("#ib").onclick=async()=>{const b=$("#ib"),o=b.textContent;busy(b,true,o);say($("#ist"),"Reading your description...");try{const j=await post("/api/intake",{text:$("#itx").value});S=validateRows(j.rows).rows;if(!S.length)S=clone(SAMPLE);save();rows();out();say($("#ist"),`Added ${S.length} workload(s). Review the fields below${j.errors.length?". Skipped: "+j.errors.join(" "):""}.`)}catch(e){say($("#ist"),e.message,1)}busy(b,false);b.textContent=o};
+async function mk(withMail){const b=withMail?$("#eb"):$("#sb"),o=b.textContent,st=$("#sst");const em=$("#em").value.trim();
+ if(withMail&&!em)return say(st,"Enter your email to receive the report.",1);if(withMail&&!$("#cs").checked)return say(st,"Tick the consent box to receive the report by email.",1);
+ busy(b,true,o);say(st,"Saving report...");try{const j=await post("/api/report",{rows:S,rt:0,email:withMail?em:"",consent:$("#cs").checked});
+  const mail={sent:" Email sent.","demo-not-sent":" Email is in demo mode, so nothing was sent.",failed:" The email could not be sent, but the report is saved.",none:""}[j.email];
+  if(!/^https?:\/\//.test(j.url))throw new Error("The server returned an invalid link.");st.textContent=`Report saved${j.storage==="demo-memory"?" (demo storage, lost when the server restarts)":""}.${mail} Public link: `;const a=document.createElement("a");a.href=j.url;a.target="_blank";a.rel="noopener";a.textContent=j.url;st.appendChild(a);st.style.color="var(--ac)";$("#cb").hidden=false;$("#cb").dataset.u=j.url}catch(e){say(st,e.message,1)}busy(b,false);b.textContent=o}
+$("#sb").onclick=()=>mk(false);$("#eb").onclick=()=>mk(true);
+$("#cb").onclick=async()=>{try{await navigator.clipboard.writeText($("#cb").dataset.u);say($("#sst"),"Link copied.")}catch(e){say($("#sst"),"Copy failed. Select the link above and copy it manually.",1)}};
+rows();out();
+if(NOTE){$("#stl").textContent=NOTE;$("#stl").hidden=false}
+</script>
+</body>
+</html>
